@@ -11,9 +11,20 @@ const movesDisplay = document.getElementById("moves");
 // Récupérer l'élément qui affiche le score
 const scoreDisplay = document.getElementById("score");
 
+const timerDisplay = document.getElementById("timer");
+
 
 // Récupérer toutes les cartes
 const cards = document.querySelectorAll(".card");
+
+// Temps écoulé depuis le début de la partie
+let seconds = 0;
+
+// Identifiant du chronomètre
+let timerInterval = null;
+
+// Vérifier si le chronomètre a déjà démarré
+let timerStarted = false;
 
 // Créer les paires de symboles
 let cardSymbols = [...symbols, ...symbols];
@@ -329,6 +340,9 @@ function endGame() {
     // Indiquer que la partie est terminée
     gameFinished = true;
 
+    // Arrêter le chronomètre
+    stopTimer();
+
     // Afficher les statistiques finales
     finalScoreDisplay.textContent = score;
     finalMovesDisplay.textContent = moves;
@@ -336,6 +350,62 @@ function endGame() {
     // Afficher l'écran de fin
     gameOverDisplay.classList.add("is-visible");
 
+}
+
+
+
+// Heure de départ du chronomètre
+let startTime = null;
+
+
+/* =========================
+   DÉMARRAGE DU CHRONOMÈTRE
+========================= */
+
+function startTimer() {
+    if (timerStarted) return;
+
+    timerStarted = true;
+
+    // Enregistrer le moment précis du démarrage
+    startTime = performance.now();
+
+    timerInterval = setInterval(() => {
+        // Calculer le temps réellement écoulé
+        seconds = Math.floor((performance.now() - startTime) / 1000);
+
+        updateTimerDisplay();
+    }, 250);
+}
+
+
+/* =========================
+   ARRÊT DU CHRONOMÈTRE
+========================= */
+
+function stopTimer() {
+    if (timerStarted && startTime !== null) {
+        seconds = Math.floor((performance.now() - startTime) / 1000);
+        updateTimerDisplay();
+    }
+
+    clearInterval(timerInterval);
+    timerInterval = null;
+}
+
+
+/* =========================
+   FORMATAGE DU CHRONOMÈTRE
+========================= */
+
+function updateTimerDisplay() {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    const formattedMinutes = String(minutes).padStart(2, "0");
+    const formattedSeconds = String(remainingSeconds).padStart(2, "0");
+
+    timerDisplay.textContent = `${formattedMinutes}:${formattedSeconds}`;
 }
 
 
@@ -369,11 +439,12 @@ cards.forEach((card) => {
         // Retourner la carte sélectionnée
         flipCard(card);
 
+        // Démarrer le chronomètre dès le premier clic
+        startTimer();
+
         // Si aucune première carte n'est sélectionnée
         if (firstCard === null) {
-
             firstCard = card;
-
             return;
         }
 
@@ -385,6 +456,9 @@ cards.forEach((card) => {
 
         // Mettre à jour l'affichage du compteur
         movesDisplay.textContent = moves;
+
+
+        startTimer();
 
 
         // Bloquer temporairement les interactions
@@ -410,6 +484,15 @@ updatePerformance();
 ========================= */
 
 function restartGame() {
+
+    clearInterval(timerInterval);
+    timerInterval = null;
+
+    seconds = 0;
+    timerStarted = false;
+    startTime = null;
+
+    timerDisplay.textContent = "00:00";
 
     // Annuler un éventuel retournement en attente
     clearTimeout(mismatchTimeout);

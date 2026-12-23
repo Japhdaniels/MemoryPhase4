@@ -103,6 +103,21 @@ body {
 }
 
 
+.timer-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--white);
+    font-size: 14px;
+}
+
+#timer {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--primary-light);
+    font-variant-numeric: tabular-nums;
+}
+
 /* =========================
    CARTE DE PERFORMANCE
 ========================= */
