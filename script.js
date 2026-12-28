@@ -13,6 +13,12 @@ const scoreDisplay = document.getElementById("score");
 
 const timerDisplay = document.getElementById("timer");
 
+const startOverlay = document.getElementById("start-overlay");
+
+const startButton = document.getElementById("start-button");
+
+// Vérifier si le joueur est en phase de mémorisation
+let isMemorizing = false;
 
 // Récupérer toutes les cartes
 const cards = document.querySelectorAll(".card");
@@ -34,6 +40,10 @@ let matchedPairs = 0;
 
 // Vérifier si la partie est terminée
 let gameFinished = false;
+
+let memorizationTimeout = null;
+
+let gameStarted = false;
 
 
 /* =========================
@@ -110,6 +120,41 @@ cards.forEach((card, index) => {
     back.textContent = cardSymbols[index];
 
 });
+
+
+
+/* =========================
+   DÉMARRAGE DE LA PARTIE
+========================= */
+
+function startGame() {
+
+    // Empêcher un double démarrage
+    if (isMemorizing || gameStarted) return;
+
+    gameStarted = true;
+    isMemorizing = true;
+
+    // Masquer la fenêtre de démarrage
+    startOverlay.style.display = "none";
+
+    // Retourner toutes les cartes
+    cards.forEach((card) => {
+        card.classList.add("is-flipped");
+    });
+
+    // Lancer les 3 secondes de mémorisation
+    memorizationTimeout = setTimeout(() => {
+
+        cards.forEach((card) => {
+            card.classList.remove("is-flipped");
+        });
+
+        isMemorizing = false;
+        memorizationTimeout = null;
+
+    }, 3000);
+}
 
 
 
@@ -436,6 +481,8 @@ cards.forEach((card) => {
         // Empêcher de sélectionner une paire déjà trouvée
         if (card.classList.contains("is-matched")) return;
 
+        if (isMemorizing) return;
+
         // Retourner la carte sélectionnée
         flipCard(card);
 
@@ -485,6 +532,10 @@ updatePerformance();
 
 function restartGame() {
 
+    // Annuler un éventuel compte à rebours précédent
+    clearTimeout(memorizationTimeout);
+    memorizationTimeout = null;
+
     clearInterval(timerInterval);
     timerInterval = null;
 
@@ -508,6 +559,9 @@ function restartGame() {
 
     lockBoard = false;
     gameFinished = false;
+
+    isMemorizing = false;
+    gameStarted = false;
 
     // Réinitialiser les affichages
     movesDisplay.textContent = moves;
@@ -536,9 +590,14 @@ function restartGame() {
     // Masquer l'écran de fin
     gameOverDisplay.classList.remove("is-visible");
 
+    // Réafficher la fenêtre de démarrage
+    startOverlay.style.display = "flex";
+
     // Actualiser le message de performance
     updatePerformance();
 
 }
 
 restartButton.addEventListener("click", restartGame);
+
+startButton.addEventListener("click", startGame);
